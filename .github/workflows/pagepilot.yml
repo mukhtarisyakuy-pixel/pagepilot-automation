@@ -1,0 +1,29 @@
+name: PagePilot scheduled publisher
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  run-pagepilot-cron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call PagePilot automation endpoint
+        env:
+          PAGEPILOT_CRON_URL: ${{ secrets.PAGEPILOT_CRON_URL }}
+          PAGEPILOT_CRON_SECRET: ${{ secrets.PAGEPILOT_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAGEPILOT_CRON_URL}" ] || [ -z "${PAGEPILOT_CRON_SECRET}" ]; then
+            echo "Missing PAGEPILOT_CRON_URL or PAGEPILOT_CRON_SECRET repository secret."
+            exit 1
+          fi
+          curl --fail --show-error --silent \
+            --request POST "${PAGEPILOT_CRON_URL}" \
+            --header "x-cron-secret: ${PAGEPILOT_CRON_SECRET}" \
+            --header "content-type: application/json" \
+            --data '{}'
